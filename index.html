@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caesarův posel (Informatika, 4. třída)</title>
+<style>
+:root{--zl:#8c3b22;--zl2:#f6e3cf;--ink:#33190f;--mod:#8a2b12;--mod2:#6b1f0b;--tise:#6d4a3a;--ok:#1b7443;--okbg:#e3f6e9;--ch:#b3261e;--chbg:#fdeae7;--z:18px}
+*{box-sizing:border-box}html{font-size:var(--z)}html.velke{--z:22px}
+body{margin:0;min-height:100vh;background:var(--zl);color:var(--ink);font-family:Candara,"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:4px solid var(--mod);outline-offset:3px}
+#app{max-width:980px;margin:0 auto;padding:12px 16px 40px}
+.lista{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0 12px;flex-wrap:wrap}.lista .nazev{font-weight:700}.lista .r{display:flex;gap:8px;flex-wrap:wrap}
+.mala{min-height:44px;padding:6px 14px;border-radius:6px;border:2px solid var(--ink);background:transparent}.mala:hover{background:var(--zl2)}
+.karta{background:#fbf4e6;border:0;border-radius:16px 22px 14px 24px;padding:22px;margin:0 0 16px}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 .5rem;text-wrap:balance}h2{font-size:1.3rem;line-height:1.3;margin:0 0 .7rem;text-wrap:balance}p{margin:0 0 .8rem;max-width:62ch}
+.hlavni{min-height:54px;padding:10px 26px;border-radius:6px;border:0;background:var(--mod);color:#fff;font-weight:700;font-size:1.05rem}.hlavni:hover{background:var(--mod2)}.hlavni:disabled{background:#d9ccb8;color:#66574a;cursor:not-allowed}
+.vedl{min-height:50px;padding:8px 18px;border-radius:6px;border:2px solid var(--ink);background:#fff;font-weight:700}.vedl:hover{background:var(--zl2)}
+.radek{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:inherit;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;width:min(320px,100%);background:#fff;color:var(--ink)}
+.mesto{display:block;width:100%;height:auto;border-radius:16px 22px 14px 24px;margin-bottom:16px}
+.novy{animation:nap .9s}@keyframes nap{from{opacity:0;transform:translateY(-14px)}}
+.mise{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.mise button{display:flex;gap:14px;align-items:center;text-align:left;min-height:92px;padding:12px 16px;border-radius:10px;border:3px solid var(--ink);background:#fff;width:100%}.mise button:hover:not(:disabled){background:var(--zl2)}
+.mise button:disabled{background:transparent;border:3px dashed #8b715c;color:#d9c6ae;cursor:not-allowed}
+.mise .c{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.2rem;background:var(--mod);color:#fff}.mise button:disabled .c{background:#8b715c}.mise .hot .c{background:var(--ok)}
+.mise b{display:block}.mise small{font-size:.82rem}
+.prubeh{display:flex;gap:6px;margin-bottom:14px}.prubeh i{flex:1;height:10px;border-radius:5px;background:#e2d3b9}.prubeh i.h{background:var(--ok)}.prubeh i.nyni{background:var(--mod)}
+.popis{font-size:.85rem;color:var(--tise);margin:0 0 .3rem;font-weight:700}
+.vyjev{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+.zn{display:block;width:132px;height:132px;flex:0 0 auto}.zn.em{font-size:88px;line-height:132px;text-align:center}
+.kde{background:var(--zl2);border-radius:8px;padding:10px 16px;font-weight:700;max-width:420px;flex:1 1 220px}.kde small{display:block;font-weight:400;font-size:.85rem}
+.bub{background:#f3dfbd;border-radius:18px 18px 18px 4px;padding:14px 20px;font-size:1.15rem;max-width:460px}.bub small{display:block;font-size:.82rem;color:var(--tise)}
+.moz{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:8px 0 14px}
+.moz button{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 16px;border-radius:8px;border:3px solid #c9b394;background:#fff;text-align:left;font-weight:700}
+.moz button:hover:not(:disabled){border-color:var(--ink)}.moz button[aria-pressed=true]{border-color:var(--mod);background:#f3dfbd}
+.moz.obr{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.moz.obr button{justify-content:center;flex-wrap:wrap;min-height:130px;padding:10px}.moz.obr .zn{width:96px;height:96px}.moz.obr .zn.em{font-size:62px;line-height:96px}
+.moz.dvo{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.moz button.spatne{border-color:var(--ch);background:var(--chbg)}.moz button.spatne::after{content:"✗ zkus jinou";margin-left:auto;color:var(--ch);font-size:.85rem;white-space:nowrap}
+.moz button.dobre{border-color:var(--ok);background:var(--okbg)}.moz button.dobre::after{content:"✓";margin-left:auto;color:var(--ok);font-size:1.4rem}.moz.obr button::after{margin:0!important}
+.moz button:disabled{cursor:default;color:inherit}
+.zprava{border-radius:8px;padding:12px 16px;margin:4px 0 14px;border:2px solid}.zprava p{margin:0 0 .3rem}.zprava p:last-child{margin:0}.zprava.ok{background:var(--okbg);border-color:var(--ok)}.zprava.ne{background:var(--chbg);border-color:var(--ch)}.zprava.tip{background:#fff6da;border-color:#a37b08}
+.stopy{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;max-width:640px}.stopy li{background:var(--zl2);border-radius:8px;padding:8px 14px}.stopy li.nova{border:2px solid var(--ink)}.stopy b{margin-right:6px}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:0 0 14px}.tri .zn{width:92px;height:92px}.tri .zn.em{font-size:62px;line-height:92px}.tri p{margin:.4rem 0 0}
+.diplom{border:4px solid var(--ink);outline:8px solid #d9a05b;outline-offset:-16px;border-radius:8px;padding:46px 30px 40px;text-align:center;background:#fff}.diplom p{margin-inline:auto}
+.diplom .jm{font-size:1.9rem;font-weight:700;border-bottom:3px solid var(--mod);display:inline-block;padding:0 24px 4px;margin:8px 0 14px;overflow-wrap:anywhere}.pod{display:flex;justify-content:space-between;gap:20px;margin-top:30px;flex-wrap:wrap;font-size:.9rem;padding:0 14px}
+.kryt{position:fixed;inset:0;background:rgba(20,12,8,.75);display:grid;place-items:center;padding:16px;z-index:9}.kryt .karta{max-width:460px;margin:0}
+.pata{text-align:center;font-size:.8rem;margin-top:18px;max-width:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.karta{padding:16px}h1{font-size:1.5rem}.zn{width:112px;height:112px}.zn.em{font-size:74px;line-height:112px}.moz.obr:not(.dvo){grid-template-columns:1fr 1fr}.moz.obr .zn{width:80px;height:80px}.moz.obr .zn.em{font-size:52px;line-height:80px}}
+
+
+
+body{font-family:Verdana,"Segoe UI",system-ui,sans-serif}
+.lista .nazev,.pata{color:#e4f1ef}.mala{color:#e4f1ef;border-color:#6f9a9d}.mala:hover{background:#1f4d53}.kryt .mala{color:var(--ink)}
+button:focus-visible,input:focus-visible{outline-color:#e79a2e}
+.karta{background:#f7fbfa;border-radius:6px}.mesto{border-radius:6px}
+.hlavni:disabled{background:#cbd9d8;color:#4a5f62}
+.mise button{border:0;background:#f7fbfa;border-radius:6px}.mise button:disabled{border:2px dashed #6f9a9d;color:#b9d3d2}.mise button:disabled .c{background:#3f6b70}
+.prubeh i{background:#cfdedc}.moz button{border-color:#a9c2c1}.moz button[aria-pressed=true]{background:#fdf0dc}.moz.pis{grid-template-columns:repeat(4,1fr)}.moz.pis button{justify-content:center;font-size:1.6rem;flex-wrap:wrap}.moz.pis button::after{margin:0!important;white-space:normal!important;text-align:center}
+.zprava.tip{background:#fdf3df;border-color:#a3700f}
+/* papírová páska s morseovkou */
+.paska{display:inline-flex;flex-wrap:wrap;gap:10px;background:#fff8e6;border:1px solid #c9b98f;border-left:8px solid #b9771f;padding:12px 16px;margin:4px 0 14px;max-width:100%;vertical-align:top}
+.pism{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:58px;min-height:44px;padding:8px 12px;border:1px solid #d8c9a2;background:#fff;border-radius:4px}
+.pism b{font-size:1.1rem;line-height:1.1}.mz{display:inline-flex;gap:6px;align-items:center;min-height:14px}.mz i{display:block;width:12px;height:12px;border-radius:6px;background:#10292d}.mz i.c{width:34px}
+.pism.zni{background:#fbdca8;border-color:#97500a}
+.pism.zle{border:3px solid var(--ch);background:var(--chbg)}.pism.dob{border:3px solid var(--ok);background:var(--okbg)}
+.vys button.pism{min-width:86px;min-height:76px;border:2px solid #a9c2c1}.vys button.pism.ted{border:3px solid var(--mod);background:#fdf0dc}
+.klic{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.klic button{min-height:64px;min-width:110px;border-radius:6px;border:2px solid var(--ink);background:#fff;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 16px}.klic button:hover{background:var(--zl2)}.klic .tk{background:var(--ink);color:#fff}.klic .tk:hover{background:#25525a}.klic .tk .mz i{background:#f7c36b}
+.tab{border:0;margin:0 0 16px;background:#fff;border:2px solid var(--ink);border-radius:6px}.tab summary{cursor:pointer;font-weight:700;padding:10px 16px;min-height:44px}.tab ul{list-style:none;margin:0;padding:4px 12px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:4px 10px}.tab li{display:flex;gap:10px;align-items:center;padding:3px 6px;border-bottom:1px solid #d7e4e3}.tab li b{width:1.9em;font-size:1.05rem}.tab .mz{gap:4px}.tab .mz i{width:9px;height:9px}.tab .mz i.c{width:24px}
+label.popis{display:block}
+.slovo{font-size:1.35rem!important;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.obr2{display:block;max-width:300px;width:100%;height:auto;background:#fff;border:1px solid #a9c2c1;border-radius:6px;margin:4px 0 14px}
+.dve{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 14px}.dve>div{background:var(--zl2);border-radius:6px;padding:12px 16px}.dve small{display:block;color:var(--tise)}.dve b{font-size:1.4rem;letter-spacing:.1em}
+.ukazka{position:fixed;inset:0;background:#d7e8e6;z-index:8;padding:20px;overflow:auto}.ukazka>div{max-width:900px;margin:0 auto}
+.diplom{outline-color:#d99a3d}
+@media(max-width:520px){.pism{min-width:48px;padding:7px 8px}.mz{gap:4px}.mz i{width:10px;height:10px}.mz i.c{width:24px}.paska{gap:6px;padding:10px}.vys button.pism{min-width:70px}.klic .tk{flex:1}.moz.pis{grid-template-columns:1fr 1fr}.tab ul{grid-template-columns:1fr 1fr;padding:4px 6px 10px}.tab li{gap:4px}.tab .mz i{width:8px;height:8px}.tab .mz i.c{width:19px}.tab .mz{gap:3px}}
+@media print{html{font-size:26px!important}body{background:#fff;min-height:0}.nt,.pata,.lista{display:none!important}#app{padding:0!important;max-width:none}.karta{padding:0;margin:0;border:0}.diplom{margin:4mm;padding:9mm 12mm;break-inside:avoid;outline-offset:-14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
+@media print{.diplom p{margin-bottom:.4rem}.diplom .jm{margin:0 0 8px}.pod{margin-top:12px}.paska,.mz i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.paska{margin:0 0 6px}}
+
+.tl{margin-top:12px}.nh{margin:8px 0}.vp{font-size:1.5rem!important;line-height:1.2}.znk{width:44px;height:44px;display:block;color:var(--ink)}.klav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.klav button{padding:6px;border:2px solid var(--ink);background:#fff;border-radius:6px;min-width:60px;min-height:60px;display:grid;place-items:center}.klav button:hover{background:var(--zl2)}.klav button[aria-pressed=true]{border-color:var(--mod);border-width:4px;background:#fdf0dc}.pr{display:block;width:44px;height:44px;border-bottom:2px dashed #999}.ktab .popis{margin:0 0 2px}
+.kr{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:4px 0 14px}.kr svg{width:min(340px,100%);height:auto;flex:0 0 auto}.kro{flex:1 1 200px}.kro .popis{font-weight:400}.kv{font-size:1.7rem;font-weight:700;margin:0 0 .5rem}.kr.dob svg{outline:4px solid var(--ok);border-radius:50%}
+.k1{fill:#fff;stroke:var(--ink);stroke-width:2}.k2{fill:var(--zl2);stroke:var(--ink);stroke-width:2}.k3{fill:#fff;stroke:var(--ink);stroke-width:2}.kl{stroke:var(--ink);stroke-width:.6;opacity:.4}.kz{stroke:#f0b04a;stroke-width:30;opacity:.75}.ta{fill:var(--ink)}.tb{fill:var(--mod2)}
+@media(max-width:520px){.znk,.pr{width:36px;height:36px}.vp{font-size:1.25rem!important}.klav button{min-width:52px;min-height:52px}}
+@media print{.znk{width:34px;height:34px}.vp{font-size:1.1rem!important}}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}.lista .nazev,.pata{color:#fdf0e0}.mala{color:#fdf0e0;border-color:#d99c80}.mala:hover{background:#a34c30}.karta,.mise button{background:#fffaf2}.mise button:disabled{border-color:#d99c80;color:#f7dcc8}.mise button:disabled .c{background:#a9593d}.hlavni:disabled{background:#e4d3c3;color:#6d5648}.moz button{border-color:#d9bda6}.prubeh i{background:#ead7c4}.dve>div{background:var(--zl2)}.ukazka{background:#f6e3cf}.ukazka .kr{background:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== DATA HRY: zde učitel upravuje obsah =====
+// typy úloh: vyber = výběr z možností, sifruj = zašifruj slovo, lusti = rozlušti slovo, nastav = otoč kruh na klíč, znacky = zapiš slovo značkami, heslo = napiš heslo.
+// Slova piš velkými písmeny bez háčků a čárek. Šifry si hra dopočítá sama podle klíče (kl).
+const HRA={
+ nazev:"Caesarův posel",rocnik:"Informatika, 4. třída",klic:"inf4-caesaruv-posel-v1",podpis:"Mgr. Helena Gřivová",domu:"Cesta",start:"Vyrazit na cestu",
+ pribeh:["Julius Caesar posílal svým velitelům tajné zprávy. Kdyby posla chytil nepřítel, nesměl zprávu přečíst. Caesar proto každé písmeno posunul v abecedě o domluvený počet míst.","Mladý posel Marcus nese depeše z Říma do vzdáleného tábora. Na cestě stojí šest bran a u každé čeká úkol. Pomoz mu projít. Poslední depeši napíšeš ty."],
+ vysv:{nadpis:"Jak funguje Caesarova šifra",tlacitko:"Jak funguje šifra",kruh:1,html:()=>`<p>Domluvíme si <b>klíč</b>: o kolik míst se písmena posunou. S klíčem 1 se z A stane B, z B je C a ze Z je znovu A.</p><p>Slovo LES s klíčem 1:</p>${paska(pp("LES"),"MFT")}<div class="zprava tip"><p><b>Šifruju:</b> najdu písmeno venku na kruhu a přečtu písmeno uvnitř.</p><p><b>Luštím:</b> najdu písmeno uvnitř a přečtu písmeno venku.</p><p>Háčky a čárky vynecháváme.</p></div>`},
+ stav:{zacatek:"Marcus čeká u první brány. Začni první misí.",dal:n=>`Marcus prošel ${n} z ${N} bran. Pokračuj další misí.`,konec:["Marcus je v táboře!","Všechny depeše dorazily. Podívej se na diplom, nebo napiš další zprávu."],vitez:["Tvoje depeše dorazila!","Marcus prošel poslední branou. Velitel ti posílá pozdrav."]},
+ diplom:{titul:"Diplom: Tajný posel Říma",umi:"Umí zašifrovat i rozluštit slovo Caesarovou šifrou a ví, k čemu je klíč.",navic:()=>S.moje?`<p>Vlastní depeše s klíčem ${S.moje.kl}:</p>${paska(pp(S.moje.s),posun(S.moje.s,S.moje.kl))}`:""},
+ mise:[
+ {nazev:"Otoč kruh",popis:"Nastav klíč a najdi písmeno.",uvod:"Marcus má v brašně šifrovací kruh. Vnější kolo je abeceda, vnitřní je šifra. Nejdřív se ho nauč otáčet.",ulohy:[
+  {typ:"nastav",kl:3,ot:"Nastav klíč 3.",nap:"Číslo klíče vidíš uprostřed kruhu. Otáčej tlačítkem dál.",vys:"Pod písmenem A je teď D. Všechna písmena se posunula o tři místa."},
+  {kruh:true,ot:"Klíč je 1. Na které písmeno se změní D?",spravne:"E",jine:["C","F","G"],poradi:true,nap:"Nastav klíč 1, najdi D venku a přečti písmeno uvnitř.",vys:"D se posune o jedno místo dopředu, je z něj E."},
+  {kruh:true,ot:"Klíč je 3. Na které písmeno se změní K?",spravne:"N",jine:["H","L","M"],poradi:true,nap:"Zkontroluj, že máš uprostřed trojku. Posouváme dopředu.",vys:"K, potom L, M, N: tři místa dopředu."},
+  {kruh:true,ot:"Klíč je 3. Na které písmeno se změní Y?",spravne:"B",jine:["A","C","V"],poradi:true,nap:"Co přijde po Z? Kruh pokračuje znovu od A.",vys:"Y, potom Z, A, B. Za Z začíná abeceda znovu."}]},
+ {nazev:"Zašifruj s klíčem 1",popis:"Posuň každé písmeno o jedno místo.",uvod:"První depeše jsou krátké. Klíč je 1.",ulohy:[["VLK","Vlk hlídá cestu u lesa."],["MOST","Most je volný."],["KUN","Kun je kůň, háčky a čárky vynecháváme."],["BRANA","Brána se otevřela."]].map(([s,v])=>({typ:"sifruj",slovo:s,kl:1,kruh:true,ot:`Zašifruj slovo ${s}. Klíč je 1.`,nap:"Písmeno hledej venku, šifru čti uvnitř. Je uprostřed kruhu jednička?",vys:v}))},
+ {nazev:"Rozlušti s klíčem 1",popis:"Jdi v abecedě zpět.",uvod:"Teď zprávy přicházejí. Při luštění jdeme opačně: šifru hledáš uvnitř a písmeno čteš venku.",ulohy:[["RIM","Rim je Řím."],["HRAD","Hrad stojí na kopci."],["CESTA","Cesta je bezpečná."],["STRAZ","Stráž tě poznala."]].map(([s,v])=>({typ:"lusti",slovo:s,kl:1,kruh:true,ot:"Rozlušti depeši. Klíč je 1.",nap:"Písmeno šifry hledej ve vnitřním kole a jdi ven, tedy o jedno místo zpět.",vys:v}))},
+ {nazev:"Klíč 3",popis:"Šifruj i lušti s Caesarovým klíčem.",uvod:"Sám Caesar prý používal posun o tři místa. Přenastav kruh a dávej pozor, jestli šifruješ, nebo luštíš.",ulohy:[
+  {typ:"sifruj",slovo:"POSEL",kl:3,kruh:true,ot:"Zašifruj slovo POSEL. Klíč je 3.",nap:"Nastav trojku. Šifruju: z venku dovnitř.",vys:"Zpráva o tobě letí napřed."},
+  {typ:"lusti",slovo:"MEC",kl:3,kruh:true,ot:"Rozlušti depeši. Klíč je 3.",nap:"Luštím: zevnitř ven.",vys:"Mec je meč."},
+  {typ:"sifruj",slovo:"TABOR",kl:3,kruh:true,ot:"Zašifruj slovo TABOR. Klíč je 3.",nap:"Šifruju: z venku dovnitř. Je uprostřed trojka?",vys:"Tábor je už na dohled."},
+  {typ:"lusti",slovo:"VITR",kl:3,kruh:true,ot:"Rozlušti depeši. Klíč je 3.",nap:"Luštím: zevnitř ven.",vys:"Vítr žene mraky, pospěš si."}]},
+ {nazev:"Rada velitele",popis:"Najdi chybu a vysvětli, proč klíč rozhoduje.",uvod:"Velitel zkouší, jestli šifře opravdu rozumíš.",ulohy:[
+  {kruh:true,zad:()=>paska(pp("MOST"),"NPTV"),ot:"Písař šifroval MOST s klíčem 1. Nahoře je zpráva, dole jeho šifra. Které písmeno je špatně?",spravne:"4. písmeno",jine:["1. písmeno","2. písmeno","3. písmeno"],poradi:true,nap:"Nastav klíč 1 a ověř jedno písmeno po druhém.",vys:"T se s klíčem 1 mění na U, ne na V. Písař ho posunul o dvě místa."},
+  {kruh:true,zad:()=>paska(pp("KUN"),"NXQ"),ot:"Ze slova KUN vzniklo NXQ. Jaký byl klíč?",spravne:"klíč 3",jine:["klíč 1","klíč 2","klíč 4"],poradi:true,nap:"Otáčej kruhem, dokud pod K nebude N.",vys:"K, potom L, M, N: tři místa. Stačí jedno písmeno a klíč máš."},
+  {ot:"Nepřítel chytil posla se zašifrovanou zprávou. Co mu ještě chybí, aby ji snadno přečetl?",spravne:"Klíč.",jine:["Tabulka morseovky.","Rychlý kůň.","Větší písmo."],nap:"Co musí znát velitel, aby zprávu přečetl?",vys:"Bez klíče neví, o kolik míst písmena vrátit."},
+  {ot:"Posel zašifroval zprávu klíčem 3, ale velitel ji luštil klíčem 1. Co se stalo?",spravne:"Vyšla mu slova, která nedávají smysl.",jine:["Zprávu přečetl správně.","Zpráva se sama opravila.","Písmena zmizela."],nap:"Vrátil písmena o tolik míst, o kolik je posel posunul?",vys:"Oba musí používat stejný klíč. Proto si ho domluví předem."}]},
+ {nazev:"Moje depeše",popis:"Zašifruj zprávu pro spolužáka.",uvod:"Poslední brána se otevře, až dorazí tvoje depeše. Vyber klíč, vymysli slovo a zašifruj ho. Spolužák ho rozluští, když mu řekneš klíč.",tvorba:"depese"}
+ ]};
+const CHVALA=["Výborně!","Přesně tak!","Skvělá práce!","Ano, máš to!","Paráda!","Správně!"];
+
+// ===== OBRÁZEK =====
+function scena(n,novy=-1){const X=[118,238,358,478,598,716],Y=[226,212,226,208,222,206];
+ const brana=(x,y,i)=>{const o=i<n;return `<g transform="translate(${x} ${y})" class="${i===novy?"novy":""}"><path d="M-30 26v-62h60v62H18v-30a18 18 0 0 0-36 0v30z" fill="${o?"#e9cfa6":"#b98f6a"}" stroke="#6b3a22" stroke-width="2.500"/><path d="M-35-44h70v9h-70z" fill="${o?"#f3e2c2":"#c9a27c"}" stroke="#6b3a22" stroke-width="2.500"/>${o?'<path d="M0-44v-34M0-78l24 8-24 9z" fill="#b3261e" stroke="#6b3a22" stroke-width="2.500"/>':'<path d="M-18 26v-30a18 18 0 0 1 36 0v30zM-9-18v44M0-22v48M9-18v44" fill="#7a5238" stroke="#4a2c1a" stroke-width="2"/>'}</g>`};
+ const px=n>=N?770:n?X[n-1]+46:48,py=n>=N?224:236;
+ const posel=`<g transform="translate(${px} ${py})"><path d="M-3-22q-20 8-22 30 12 2 22-8z" fill="#b3261e"/><path d="M-8-22h16l3 26h-22z" fill="#f7f0e2" stroke="#6b3a22" stroke-width="1.500"/><path d="M-4 4l-6 18M4 4l9 15" stroke="#e0ad86" stroke-width="5" stroke-linecap="round"/><path d="M7-17l12 6" stroke="#e0ad86" stroke-width="5" stroke-linecap="round"/><path d="M15-17h12v8H15z" fill="#f3e2c2" stroke="#6b3a22" stroke-width="1.500"/><circle cx="0" cy="-32" r="10" fill="#e0ad86"/><path d="M-10-34q0-12 11-11 10 0 9 9-10-4-20 2z" fill="#4a2c1a"/><circle cx="4" cy="-31" r="1.500" fill="#33190f"/></g>`;
+ return `<svg class="mesto" viewBox="0 0 800 300" role="img" aria-label="Cesta z Říma do tábora, otevřeno ${n} ze ${N} bran"><rect width="800" height="300" fill="#fbe3bd"/><circle cx="640" cy="62" r="30" fill="#f3b562"/><path d="M0 176q120-70 250-20t260-26 290 12v158H0z" fill="#c9b074"/><path d="M0 214q160-40 330-10t470-22v118H0z" fill="#a89a55"/><path d="M0 268q200-34 400-14t400-18v36q-200 0-400 16T0 296z" fill="#e8d3ac" stroke="#b08f62" stroke-width="2"/><g fill="#5f7038">${[[60,176],[180,166],[300,178],[420,160],[540,172],[668,158]].map(([x,y])=>`<path d="M${x} ${y}q-9-40 0-62 9 22 0 62z"/><path d="M${x-2} ${y}h4v10h-4z" fill="#6b3a22"/>`).join("")}</g><g fill="none" stroke="#c98f5a" stroke-width="3"><path d="M30 60q12-9 24 0t24 0M170 40q9-7 18 0t18 0"/></g>${X.map((x,i)=>brana(x,Y[i]+22,i)).join("")}${posel}</svg>`}
+
+// ===== ENGINE =====
+const $=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mich=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const A26="ABCDEFGHIJKLMNOPQRSTUVWXYZ",MO={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--.."};
+const posun=(s,n)=>[...s].map(c=>A26[(A26.indexOf(c)+n+26)%26]).join("");
+const mz=s=>`<span class="mz" role="img" aria-label="${[...s].map(x=>x==="."?"tečka":"čárka").join(", ")}">${[...s].map(x=>`<i class="${x==="."?"":"c"}"></i>`).join("")}</span>`;
+// kreslené značky pro vlastní klíč
+const ZNK={trojuhelnik:'<path d="M20 5L35 34H5z"/>',kruh:'<circle cx="20" cy="20" r="14"/>',ctverec:'<path d="M7 7h26v26H7z"/>',kriz:'<path d="M20 5v30M5 20h30"/>',vlnka:'<path d="M4 20q8-14 16 0t16 0"/>',srdce:'<path d="M20 34Q2 20 9 10q6-6 11 3 5-9 11-3 7 10-11 24z"/>',mesic:'<path d="M27 6a15 15 0 1 0 6 24A15 15 0 0 1 27 6z"/>',blesk:'<path d="M23 4L9 23h10l-3 13 15-19H20z"/>',hvezda:'<path d="M20 4l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z"/>',dum:'<path d="M6 19L20 6l14 13M10 17v17h20V17"/>',sipka:'<path d="M5 20h28M23 10l10 10-10 10"/>',terc:'<circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="4"/>',listek:'<path d="M8 33Q6 10 33 7 33 32 8 33zM8 33L24 17"/>',schody:'<path d="M5 34h10V24h10V14h10V5"/>',iks:'<path d="M7 7l26 26M33 7L7 33"/>',kosoctverec:'<path d="M20 4l13 16-13 16L7 20z"/>',maly:'<circle cx="20" cy="20" r="11"/>'};
+const zk=(n,k="")=>`<svg class="znk ${k}" viewBox="0 0 40 40" role="img" aria-label="${n.replace("ctverec","čtverec").replace("trojuhelnik","trojúhelník")}"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ZNK[n]}</g></svg>`;
+const pol=(h,b,k="")=>`<span class="pism ${k}">${h}${b?`<b>${b}</b>`:""}</span>`;
+const paska=(a,b)=>`<div class="paska">${a.map((h,i)=>pol(h,b&&b[i])).join("")}</div>`;
+const pp=s=>[...s].map(c=>`<b class="vp">${c}</b>`);
+const klicTab=(k,t)=>`<div class="ktab"><p class="popis">${t||"Klíč"}</p><div class="paska">${Object.keys(k).map(c=>pol(zk(k[c]),c)).join("")}</div></div>`;
+const tabM=()=>`<details class="tab" open><summary>Tabulka morseovky</summary><ul>${Object.keys(MO).map(x=>`<li><b>${x}</b>${mz(MO[x])}</li>`).join("")}</ul></details>`;
+const cisti=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+const N=HRA.mise.length,CELK=HRA.mise.reduce((a,m)=>a+(m.ulohy||[]).length,0);
+const nove=v=>({jmeno:"",m:0,u:0,hotovo:[],zaz:{},vysvetleno:false,velke:v,akt:null,k:0,dep:"",kl:1,mujk:{},moje:null});let S=nove(false);
+function uloz(){try{localStorage.setItem(HRA.klic,JSON.stringify(S))}catch(e){}}
+function nacti(){try{const x=JSON.parse(localStorage.getItem(HRA.klic));if(x&&typeof x.jmeno==="string"&&Array.isArray(x.hotovo)&&x.zaz)S=Object.assign(S,x)}catch(e){}}
+function ukaz(...el){app.replaceChildren(...el);window.scrollTo(0,0)}
+const bt=(t,c,f)=>{const b=$(`<button class="${c}" type="button">${t}</button>`);b.onclick=f;return b};
+function lista(domu){const l=$(`<div class="lista nt"><span class="nazev">${HRA.nazev}</span><span class="r"></span></div>`),r=l.querySelector(".r");
+ if(domu)r.append(bt(HRA.domu,"mala",hub));r.append(bt(S.velke?"Menší písmo":"Větší písmo","mala",e=>{S.velke=!S.velke;document.documentElement.classList.toggle("velke",S.velke);e.target.textContent=S.velke?"Menší písmo":"Větší písmo";uloz()}));if(S.jmeno)r.append(bt("Začít znovu","mala",znovu));return l}
+const pata=()=>$(`<p class="pata">${HRA.rocnik} · ${HRA.podpis}</p>`);
+function znovu(){const k=$(`<div class="kryt" role="dialog" aria-modal="true" aria-label="Začít znovu"><div class="karta"><h2>Opravdu začít znovu?</h2><p>Smaže se jméno, splněné mise i tvoje zpráva.</p><div class="radek"></div></div></div>`),n=bt("Ne, pokračovat","vedl",()=>k.remove());k.querySelector(".radek").append(bt("Ano, smazat","hlavni",()=>{S=nove(S.velke);uloz();k.remove();uvod()}),n);k.onkeydown=e=>{if(e.key==="Escape")k.remove()};document.body.append(k);n.focus()}
+// otočný kruh: venku abeceda, uvnitř šifra
+function kruhEl(zmena,start){let k=start===undefined?S.k:start,vyb=-1;const o=$(`<div class="kr"><svg viewBox="0 0 340 340" role="img"></svg><div class="kro"><p class="kv" aria-live="polite"></p><div class="radek"></div><p class="popis">Venku je abeceda, uvnitř šifra. Klepni na písmeno a uvidíš dvojici.</p></div></div>`),s=o.querySelector("svg");
+ const kr=()=>{const L=(r,i,c,t,cl)=>{const a=(i*360/26-90)*Math.PI/180;return `<text x="${170+r*Math.cos(a)}" y="${170+r*Math.sin(a)+6}" text-anchor="middle" font-size="17" font-weight="700" class="${cl}">${t}</text>`};
+  s.innerHTML=`<circle cx="170" cy="170" r="166" class="k1"/><circle cx="170" cy="170" r="132" class="k2"/><circle cx="170" cy="170" r="96" class="k3"/>`+[...A26].map((c,i)=>{const a=(i*360/26-90-180/26)*Math.PI/180,q=(i*360/26-90)*Math.PI/180;return (i===vyb?`<path d="M${170+96*Math.cos(q)} ${170+96*Math.sin(q)}L${170+164*Math.cos(q)} ${170+164*Math.sin(q)}" class="kz"/>`:"")+`<path d="M${170+96*Math.cos(a)} ${170+96*Math.sin(a)}L${170+166*Math.cos(a)} ${170+166*Math.sin(a)}" class="kl"/>`}).join("")+[...A26].map((c,i)=>L(149,i,c,c,"ta")+L(114,i,c,A26[(i+k)%26],"tb")).join("")+[...A26].map((c,i)=>{const a=(i*360/26-90)*Math.PI/180;return `<circle cx="${170+131*Math.cos(a)}" cy="${170+131*Math.sin(a)}" r="19" fill="transparent" data-i="${i}" style="cursor:pointer"/>`}).join("")+`<text x="170" y="164" text-anchor="middle" font-size="19" class="ta">klíč</text><text x="170" y="204" text-anchor="middle" font-size="42" font-weight="700" class="ta">${k}</text>`;
+  s.setAttribute("aria-label",`Šifrovací kruh, klíč ${k}. Písmeno A se mění na ${A26[k]}.`);s.querySelectorAll("[data-i]").forEach(x=>x.onclick=()=>{vyb=+x.dataset.i;kr()});const i=vyb<0?0:vyb;o.querySelector(".kv").innerHTML=`${A26[i]} <span aria-hidden="true">→</span> ${A26[(i+k)%26]}`};
+ const nst=n=>{k=(n+26)%26;S.k=k;uloz();kr();zmena&&zmena(k)};o.querySelector(".radek").append(bt("‹ zpět","vedl km",()=>nst(k-1)),bt("dál ›","vedl kp",()=>nst(k+1)));kr();o.klic=()=>k;return o}
+function poleSlovo(max,popis,zmena){const o=$(`<div><label class="popis" for="sl">${popis}</label><input id="sl" class="slovo" type="text" maxlength="${max}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`),i=o.querySelector("input");i.oninput=()=>zmena(cisti(i.value));return[o,i]}
+// skládání ze značek
+function znackyEl(slovo,klic,v,zmena){let zam=false,zle=[];const o=$(`<div><p class="popis">Klepej na značky v pořadí písmen. Klepnutím na políčko nahoře značku vrátíš.</p><div class="paska vys"></div><div class="klav"></div></div>`),a=o.querySelector(".vys"),b=o.querySelector(".klav");
+ const kr=()=>{a.replaceChildren(...[...slovo].map((c,i)=>{const x=$(`<button type="button" class="pism ${zam?"dob":zle.includes(i)?"zle":""}" aria-label="${c}"><b>${c}</b>${v[i]?zk(v[i]):'<span class="pr"></span>'}</button>`);x.disabled=zam||!v[i];x.onclick=()=>{v[i]="";zle=zle.filter(y=>y!==i);kr()};return x}));b.hidden=zam;b.style.display=zam?"none":"";zmena([...slovo].every((_,i)=>v[i]))};
+ mich(Object.values(klic)).forEach(n=>{const x=$(`<button type="button">${zk(n)}</button>`);x.dataset.z=n;x.onclick=()=>{const i=[...slovo].findIndex((_,j)=>!v[j]);if(i<0)return;v[i]=n;kr()};b.append(x)});kr();
+ return{el:o,spatne:()=>{zle=[...slovo].map((c,i)=>v[i]!==klic[c]?i:-1).filter(i=>i>=0);kr();return zle.length},hotovo:()=>{[...slovo].forEach((c,i)=>v[i]=klic[c]);zam=true;kr()}}}
+function uvod(){const k=$(`<div class="karta"><h1>${HRA.nazev}</h1>${HRA.pribeh.map(p=>`<p>${p}</p>`).join("")}<form class="radek"><label for="jm"><b>Jak se jmenuješ?</b></label><input id="jm" type="text" maxlength="24" autocomplete="off" placeholder="Křestní jméno"><button class="hlavni">${HRA.start}</button></form></div>`);
+ k.querySelector("form").onsubmit=e=>{e.preventDefault();const i=k.querySelector("input"),v=i.value.trim();if(!v){i.focus();return}S.jmeno=v;uloz();vysvetli()};ukaz(lista(false),$(scena(0)),k,pata())}
+function vysvetli(){const k=$(`<div class="karta"><h1>${HRA.vysv.nadpis}</h1>${HRA.vysv.html()}</div>`);if(HRA.vysv.kruh!==undefined)k.append(kruhEl(null,HRA.vysv.kruh));const r=$(`<div class="radek"></div>`);r.append(bt("Rozumím, jdeme na to","hlavni",()=>{S.vysvetleno=true;S.k=0;uloz();hub()}));k.append(r);ukaz(lista(S.vysvetleno),k,pata())}
+function hub(){S.akt=null;uloz();const h=S.hotovo.length,g=$(`<div class="mise"></div>`);
+ HRA.mise.forEach((m,i)=>{const hot=S.hotovo.includes(i),jde=i<=h,b=$(`<button class="${hot?"hot":""}" ${jde?"":"disabled"}><span class="c">${hot?"✓":i+1}</span><span><b>${m.nazev}</b><small>${jde?m.popis:"Odemkne se po "+i+". misi."}</small></span></button>`);b.onclick=()=>zacni(i);g.append(b)});
+ const k=$(`<div class="karta"><h1>${h===N?HRA.stav.konec[0]:"Ahoj, "+esc(S.jmeno)+"!"}</h1><p>${h===N?HRA.stav.konec[1]:h?HRA.stav.dal(h):HRA.stav.zacatek}</p><div class="radek"></div></div>`),r=k.querySelector(".radek");
+ if(h===N)r.append(bt("Můj diplom","hlavni",diplom));r.append(bt(HRA.vysv.tlacitko,"vedl",vysvetli));ukaz(lista(false),$(scena(h)),k,g,pata())}
+function zacni(i){const m=HRA.mise[i];S.m=i;S.u=0;const k=$(`<div class="karta"><p class="popis">Mise ${i+1} ze ${N}</p><h1>${m.nazev}</h1><p>${m.uvod}</p></div>`);k.append(bt("Začít misi","hlavni",()=>{S.akt=i;S.krok=0;uloz();if(m.tvorba)TVORBA[m.tvorba]();else uloha()}));ukaz(lista(true),k,pata())}
+const sifraU=u=>u.morse?[...u.slovo].map(c=>mz(MO[c])):u.klic?[...u.slovo].map(c=>zk(u.klic[c])):pp(posun(u.slovo,u.kl));
+function uloha(){const mi=HRA.mise[S.m],u=mi.ulohy[S.u],typ=u.typ||"vyber";let pokus=0;
+ const zad=typ==="lusti"?`<p class="popis">Zašifrovaná zpráva:</p>${paska(sifraU(u))}`:typ==="sifruj"?`<p class="popis">Zpráva:</p>${paska(pp(u.slovo))}`:u.zad?u.zad():"";
+ const k=$(`<div class="karta"><div class="prubeh" role="img" aria-label="Úloha ${S.u+1} z ${mi.ulohy.length}">${mi.ulohy.map((_,i)=>`<i class="${i<S.u?"h":i===S.u?"nyni":""}"></i>`).join("")}</div><p class="popis">Mise ${S.m+1}: ${mi.nazev} · úloha ${S.u+1} z ${mi.ulohy.length}</p><h2>${u.ot}</h2><div class="zad">${zad}</div>${(u.klic&&typ!=="vyber")?klicTab(u.klic):""}<div class="odp"></div><div class="zpr" aria-live="polite"></div><div class="radek tl"></div></div>`),[Z,O,V,T]=["zad","odp","zpr","tl"].map(c=>k.querySelector("."+c));
+ const zt=$(`<button type="button" class="hlavni" disabled>Zkontrolovat</button>`);T.append(zt);
+ const zpr=(t,h)=>{V.innerHTML=`<div class="zprava ${t}">${h}</div>`;setTimeout(()=>T.scrollIntoView({block:"nearest"}),30)};
+ const dal=ok=>{const c=S.m+"."+S.u;if(!(c in S.zaz)){S.zaz[c]=ok;uloz()}const b=bt(S.u+1<mi.ulohy.length?"Další úloha":"Dokončit misi","hlavni",()=>{S.u++;if(S.u<mi.ulohy.length){uloz();uloha()}else konecMise()});T.replaceChildren(b);b.focus({preventScroll:true})};
+ const vysl=(ok,konec,navic="")=>{if(ok){konec();zpr("ok",`<p><b>${CHVALA[(S.m*3+S.u)%CHVALA.length]}</b> ${u.vys}</p>`);dal(pokus===0);return}pokus++;if(pokus<2)zpr("ne",`<p><b>Ještě to není ono.</b> ${u.nap}</p>${navic}<p>Zkus to znovu, máš druhý pokus.</p>`);else{konec();zpr("tip",`<p><b>Nevadí, správná odpověď je označená zeleně.</b></p><p>${u.vys}</p>`);dal(false)}};
+ let kruh=null;if(u.kruh||typ==="nastav")kruh=kruhEl(()=>{if(typ==="nastav")zt.disabled=false});
+ if(typ==="nastav"){O.append(kruh);zt.disabled=false;zt.onclick=()=>vysl(kruh.klic()===u.kl,()=>{const n=kruhEl(null,u.kl);n.querySelector(".radek").remove();n.classList.add("dob");kruh.replaceWith(n);S.k=u.kl})}
+ else if(typ==="znacky"){const v=[],e=znackyEl(u.slovo,u.klic,v,p=>zt.disabled=!p);O.append(e.el);zt.onclick=()=>{const n=e.spatne();vysl(!n,e.hotovo,`<p>Špatných značek: ${n}. Klepni na ně a vyber jiné.</p>`)}}
+ else if(typ!=="vyber"){const cil=typ==="sifruj"?posun(u.slovo,u.kl):u.slovo;let v="";const[o,i]=poleSlovo(cil.length+2,typ==="sifruj"?`Napiš šifru, má ${cil.length} písmen${cil.length<5?"a":""}.`:`Napiš slovo, má ${cil.length} písmen${cil.length<5?"a":""} bez háčků a čárek.`,x=>{v=x;zt.disabled=!x});if(kruh)O.append(kruh);O.append(o);i.onkeydown=e=>{if(e.key==="Enter"&&!zt.disabled&&zt.isConnected){e.preventDefault();zt.click()}};
+  zt.onclick=()=>{const d=[...cil].map((x,j)=>v[j]===x?x:"?");vysl(v===cil,()=>{o.remove();Z.innerHTML=typ==="heslo"?`<div class="paska">${[...cil].map(c=>pol(`<b class="vp">${c}</b>`,"","dob")).join("")}</div>`:`<div class="paska">${(typ==="sifruj"?pp(u.slovo):sifraU(u)).map((h,j)=>pol(h,cil[j],"dob")).join("")}</div>`},`<p>Správně máš: <b>${d.join(" ")}</b></p>`)}}
+ else{let vyb=null;const g=$(`<div class="moz"></div>`);if(kruh)O.append(kruh);(u.poradi?[...u.jine,u.spravne].sort((a,b)=>a.localeCompare(b,"cs",{numeric:true})):mich([u.spravne,...u.jine])).forEach(o=>{const b=$(`<button type="button" aria-pressed="false"><span>${o}</span></button>`);b.dataset.o=o;b.onclick=()=>{vyb=o;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));zt.disabled=false};g.append(b)});O.append(g);
+  zt.onclick=()=>{const b=g.querySelector("[aria-pressed=true]");if(!b)return;const ok=vyb===u.spravne;b.setAttribute("aria-pressed","false");zt.disabled=true;if(!ok){b.classList.add("spatne");b.disabled=true}vysl(ok,()=>g.querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.o===u.spravne)x.classList.add("dobre")}))}}
+ ukaz(...[lista(true),k,u.morse&&typ==="lusti"?$(tabM()):null,pata()].filter(Boolean))}
+const zah=(n,z)=>`<p class="popis">Mise ${S.m+1}: ${HRA.mise[S.m].nazev} · krok ${n} ze ${z}</p>`;
+// spolužák čte na zakryté obrazovce
+function kryt(nadpis,el,hotovo){const k=$(`<div class="ukazka" role="dialog" aria-modal="true" aria-label="Zpráva pro spolužáka"><div><p class="popis">Teď čte spolužák nebo spolužačka</p><h2>${nadpis}</h2></div></div>`),d=k.firstElementChild;let v="";const b=bt("Mám přečteno","hlavni",()=>{k.remove();app.inert=false;hotovo(v)});b.disabled=true;const[o]=poleSlovo(9,"Napiš slovo, které čteš",x=>{v=x;b.disabled=!x}),r=$(`<div class="radek" style="margin:14px 0"></div>`);r.append(b);d.append(...el,o,r);document.body.append(k);app.inert=true;k.scrollTop=0}
+function porovnej(v,ok1,ne1,znovuF,konF,sm,z){const ok=v===S.dep,k=$(`<div class="karta">${zah(z,z)}<h1>${ok?"Zpráva došla v pořádku!":"Slova se liší"}</h1><div class="dve"><div><small>Odesláno</small><b>${S.dep}</b></div><div><small>Přečteno</small><b>${v}</b></div></div>${sm}<div class="zprava ${ok?"ok":"tip"}"><p>${ok?ok1:ne1}</p></div><div class="radek"></div></div>`);k.querySelector(".radek").append(...(ok?[bt("Dokončit misi","hlavni",konF)]:[bt("Zkusit číst znovu","hlavni",znovuF),bt("Našli jsme chybu, dokončit","vedl",konF)]));ukaz(lista(true),k,pata())}
+function konecMise(){const i=S.m,nov=!S.hotovo.includes(i);if(nov)S.hotovo.push(i);S.akt=null;S.u=0;uloz();const n=S.hotovo.length,p=i===N-1,k=$(`<div class="karta"><h1>${p?HRA.stav.vitez[0]:"Mise splněna!"}</h1><p>${p?HRA.stav.vitez[1]:HRA.mise[i].konec||HRA.stav.dal(n)}</p><div class="radek"></div></div>`),r=k.querySelector(".radek");
+ r.append(n===N?bt("Můj diplom","hlavni",diplom):bt("Další mise","hlavni",()=>zacni(n)),bt("Zpět: "+HRA.domu,"vedl",hub));ukaz(lista(false),$(scena(n,nov||p?i:-1)),k,pata())}
+function diplom(){const k=$(`<div class="karta"><div class="diplom"><p class="popis">${HRA.nazev}</p><h1>${HRA.diplom.titul}</h1><p>získává</p><div class="jm">${esc(S.jmeno)}</div><p>${HRA.diplom.umi}</p>${HRA.diplom.navic()}<p>Napoprvé správně: ${Object.values(S.zaz).filter(Boolean).length} z ${CELK} úloh</p><div class="pod"><span>${new Date().toLocaleDateString("cs-CZ")}</span><span>${HRA.podpis}</span></div></div><div class="radek nt" style="margin-top:18px"></div></div>`);k.querySelector(".radek").append(bt("Vytisknout diplom","hlavni",()=>window.print()),bt("Zpět: "+HRA.domu,"vedl",hub));ukaz(lista(false),k,pata())}
+function kontrola(){const ch=[];HRA.mise.forEach((m,i)=>(m.ulohy||[]).forEach((u,j)=>{const e=t=>ch.push(`${i+1}.${j+1} ${t}`),t=u.typ||"vyber";if(!u.nap||!u.vys||!u.ot)e("texty");if(u.slovo&&cisti(u.slovo)!==u.slovo)e("slovo");if(t==="vyber"&&new Set([u.spravne,...u.jine]).size!==u.jine.length+1)e("možnosti");if(["lusti","sifruj"].includes(t)&&!u.morse&&!u.klic&&!(u.kl>0&&u.kl<26))e("klíč");if(u.klic&&u.slovo){const k=Object.values(u.klic);if(new Set(k).size!==k.length)e("stejné značky");if([...u.slovo].some(c=>!u.klic[c]))e("chybí značka")}}));if(ch.length)console.error("Chyby v datech:",ch);return ch}
+const TVORBA={depese(){if(S.krok===2&&S.dep)depSifruj();else depVyber()}};
+function depVyber(){S.krok=1;uloz();let v="";const k=$(`<div class="karta">${zah(1,4)}<h1>Vyber klíč a slovo</h1><p class="popis">Klíč</p><div class="moz kk"></div><div class="odp"></div><p class="popis nh" aria-live="polite"></p><div class="radek"></div></div>`),g=k.querySelector(".kk"),nh=k.querySelector(".nh");let kl=0;
+ const d=bt("Šifrovat","hlavni",()=>{S.dep=v;S.kl=kl;S.krok=2;S.k=0;uloz();depSifruj()});const st=()=>{const n=v.length;d.disabled=!kl||n<3||n>6;nh.textContent=!v?"":n<3?"Přidej ještě písmeno.":n>6?"Slovo je moc dlouhé, zkus kratší.":!kl?"Ještě vyber klíč.":`Budeš šifrovat ${v} s klíčem ${kl}.`};
+ [1,3,5].forEach(n=>{const b=bt(`<span>klíč ${n}</span>`,"",()=>{kl=n;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));st()});b.setAttribute("aria-pressed","false");g.append(b)});
+ const[o]=poleSlovo(8,"Moje slovo, 3 až 6 písmen",x=>{v=x;st()});k.querySelector(".odp").append(o);k.querySelector(".radek").append(d);st();ukaz(lista(true),k,pata())}
+function depSifruj(){const c=posun(S.dep,S.kl);let v="";const k=$(`<div class="karta">${zah(2,4)}<h1>Zašifruj svoje slovo</h1><p>Slovo <b>${S.dep}</b>, klíč <b>${S.kl}</b>.</p><div class="odp"></div><div class="zpr" aria-live="polite"></div><div class="radek"></div></div>`),V=k.querySelector(".zpr"),r=k.querySelector(".radek"),O=k.querySelector(".odp"),kr=kruhEl();
+ const z=bt("Zkontrolovat","hlavni",()=>{if(v!==c){V.innerHTML=`<div class="zprava ne"><p><b>Ještě to není ono.</b> Správně máš: <b>${[...c].map((x,i)=>v[i]===x?x:"?").join(" ")}</b>. Zkontroluj klíč na kruhu.</p></div>`;return}O.innerHTML=`<div class="paska">${pp(S.dep).map((h,i)=>pol(h,c[i],"dob")).join("")}</div>`;V.innerHTML=`<div class="zprava ok"><p><b>Depeše je zašifrovaná!</b> Zavolej spolužáka nebo spolužačku. Potichu jim řekni jen klíč: ${S.kl}.</p></div>`;r.replaceChildren(bt("Předat spolužákovi","hlavni",depPredej))});z.disabled=true;
+ const[o]=poleSlovo(8,"Napiš šifru",x=>{v=x;z.disabled=!x});O.append(kr,o);r.append(z,bt("Zvolit jiné slovo","vedl",depVyber));ukaz(lista(true),k,pata())}
+function depPredej(){S.k=0;const p=$(`<div><p>Zeptej se autora na klíč a nastav ho na kruhu.</p>${paska(pp(posun(S.dep,S.kl)))}</div>`);kryt("Přišla tajná depeše! Jaké je to slovo?",[p,kruhEl(null,0)],v=>porovnej(v,"Oba znáte stejný klíč, proto si rozumíte. Bez klíče by zpráva zůstala tajná.","Šifra byla správně. Zkontrolujte spolu, jestli byl na kruhu nastavený správný klíč.",depPredej,()=>{S.moje={s:S.dep,kl:S.kl};uloz();konecMise()},paska(pp(S.dep),posun(S.dep,S.kl)),4))}
+kontrola();nacti();document.documentElement.classList.toggle("velke",S.velke);
+if(!S.jmeno)uvod();else if(!S.vysvetleno)vysvetli();else if(S.akt!==null&&HRA.mise[S.akt]){S.m=S.akt;const m=HRA.mise[S.akt];if(m.tvorba)TVORBA[m.tvorba]();else if(S.u<m.ulohy.length)uloha();else hub()}else hub();
+</script>
+</body>
+</html>
